@@ -1,0 +1,827 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The island in formation 2026</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f1f3f4;
+      --card: #ffffff;
+      --ink: #0d1018;
+      --muted: #5f6672;
+      --line: #e3e7ee;
+      --blue: #1677ff;
+      --shadow: 0 18px 42px rgba(22, 31, 45, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+    }
+
+    main {
+      width: min(980px, calc(100vw - 32px));
+      margin: 12px auto 40px;
+    }
+
+    .controls,
+    .stage-card {
+      border-radius: 18px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .controls {
+      padding: 26px 30px 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 3vw, 34px);
+      line-height: 1.05;
+      font-weight: 850;
+      letter-spacing: -0.045em;
+    }
+
+    .intro {
+      margin: 8px 0 22px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr repeat(4, 1fr);
+      gap: 22px;
+      align-items: end;
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      color: #202634;
+      font-size: 14px;
+      font-weight: 760;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 12px;
+      color: var(--ink);
+      font: 760 17px/1 Inter, "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.12);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+    }
+
+    .swatches {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      margin-top: 28px;
+      padding: 0 18px 0 0;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #202634;
+      font-size: 14px;
+      font-weight: 760;
+    }
+
+    input[type="color"] {
+      width: 48px;
+      height: 42px;
+      padding: 0;
+      border: 0;
+      border-radius: 7px;
+      background: none;
+      cursor: pointer;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .metric {
+      color: #176fd1;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    button {
+      min-width: 142px;
+      height: 44px;
+      border: 0;
+      border-radius: 11px;
+      background: #161c29;
+      color: #fff;
+      cursor: pointer;
+      font: 800 14px/1 Inter, "Helvetica Neue", Arial, sans-serif;
+      box-shadow: 0 8px 18px rgba(22, 28, 41, 0.18);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .stage-card {
+      width: min(760px, 100%);
+      aspect-ratio: 0.72;
+      margin: 34px auto 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #fbfcff;
+    }
+
+    @media (max-width: 760px) {
+      main {
+        width: min(100vw - 20px, 980px);
+      }
+
+      .controls {
+        padding: 20px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .swatches,
+      .actions {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="controls" aria-label="Island generator controls">
+      <h1>The island in formation 2026</h1>
+      <p class="intro">Inspired by the book Quelques iles en formation (2007) by Etienne Pressager. Programmed by typowow@2026.</p>
+
+      <div class="grid">
+        <label>
+          文本内容
+          <input id="text" type="text" value="THEISLANDINFORMATION2026" maxlength="48" />
+        </label>
+
+        <label>
+          整体尺寸缩放 (<span id="scaleValue">71%</span>)
+          <input id="scale" type="range" min="45" max="115" value="71" />
+        </label>
+
+        <label>
+          像素颗粒 (<span id="pixelValue">1PX</span>)
+          <input id="pixel" type="range" min="1" max="14" value="1" />
+        </label>
+
+        <label>
+          字体大小 (<span id="fontValue">110%</span>)
+          <input id="fontScale" type="range" min="65" max="150" value="110" />
+        </label>
+
+        <label>
+          字重 (<span id="weightValue">900</span>)
+          <input id="fontWeight" type="range" min="400" max="900" step="50" value="900" />
+        </label>
+      </div>
+
+      <div class="swatches">
+        <label class="color-row">
+          填充颜色
+          <input id="fillColor" type="color" value="#5c6470" />
+        </label>
+
+        <label class="color-row">
+          文字颜色
+          <input id="textColor" type="color" value="#060912" />
+        </label>
+      </div>
+
+      <div class="actions">
+        <div id="metric" class="metric">动态绑定完美字宽: 66 px</div>
+        <button id="reset" type="button">重置多边形</button>
+      </div>
+    </section>
+
+    <section class="stage-card" aria-label="Generated island preview">
+      <canvas id="canvas"></canvas>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const canvas = document.querySelector("#canvas");
+      const ctx = canvas.getContext("2d");
+      const textInput = document.querySelector("#text");
+      const scaleInput = document.querySelector("#scale");
+      const pixelInput = document.querySelector("#pixel");
+      const fontScaleInput = document.querySelector("#fontScale");
+      const fontWeightInput = document.querySelector("#fontWeight");
+      const fillColorInput = document.querySelector("#fillColor");
+      const textColorInput = document.querySelector("#textColor");
+      const resetButton = document.querySelector("#reset");
+      const scaleValue = document.querySelector("#scaleValue");
+      const pixelValue = document.querySelector("#pixelValue");
+      const fontValue = document.querySelector("#fontValue");
+      const weightValue = document.querySelector("#weightValue");
+      const metric = document.querySelector("#metric");
+
+      const TAU = Math.PI * 2;
+      let ratio = 1;
+      let width = 0;
+      let height = 0;
+      let seed = Math.floor(Math.random() * 1000000);
+      let points = [];
+
+      function randomFactory(value) {
+        return function random() {
+          value |= 0;
+          value = (value + 0x6D2B79F5) | 0;
+          let t = Math.imul(value ^ (value >>> 15), 1 | value);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function cleanText() {
+        const text = textInput.value.toUpperCase().replace(/\s+/g, "");
+        return text.length ? [...text] : [..."THEISLANDINFORMATION2026"];
+      }
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        ratio = Math.min(window.devicePixelRatio || 1, 2);
+        width = Math.max(1, Math.floor(rect.width));
+        height = Math.max(1, Math.floor(rect.height));
+        canvas.width = Math.floor(width * ratio);
+        canvas.height = Math.floor(height * ratio);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        buildShape();
+        draw();
+      }
+
+      function buildShape() {
+        const random = randomFactory(seed);
+        const count = cleanText().length;
+        const cx = width * (0.5 + (random() - 0.5) * 0.045);
+        const cy = height * (0.52 + (random() - 0.5) * 0.035);
+        const shapeWidth = Math.min(width, height) * 0.26;
+        const shapeHeight = Math.min(width, height) * 0.42;
+        const lobeA = 2 + Math.floor(random() * 3);
+        const lobeB = 5 + Math.floor(random() * 5);
+        const phase = random() * TAU;
+
+        points = Array.from({ length: count }, (_, index) => {
+          const angle = -Math.PI / 2 + (index / count) * TAU;
+          const wave =
+            Math.sin(angle * lobeA + phase) * 0.14 +
+            Math.sin(angle * lobeB - phase * 0.8) * 0.075 +
+            Math.sin(angle * 11 + seed * 0.001) * 0.026;
+          const flatSide = Math.abs(Math.cos(angle)) > 0.82 ? 0.035 : 0;
+          const rx = shapeWidth * (1 + wave - flatSide);
+          const ry = shapeHeight * (1 + wave * 0.58 + flatSide * 0.2);
+
+          return {
+            x: cx + Math.cos(angle) * rx,
+            y: cy + Math.sin(angle) * ry,
+            angle
+          };
+        });
+      }
+
+      function makePath(scale, inset = 1) {
+        const center = getCenter(points);
+        const scaled = points.map((point) => ({
+          x: center.x + (point.x - center.x) * scale * inset,
+          y: center.y + (point.y - center.y) * scale * inset
+        }));
+        const path = new Path2D();
+
+        for (let i = 0; i < scaled.length; i += 1) {
+          const current = scaled[i];
+          const next = scaled[(i + 1) % scaled.length];
+          const mid = {
+            x: (current.x + next.x) * 0.5,
+            y: (current.y + next.y) * 0.5
+          };
+
+          if (i === 0) {
+            path.moveTo(mid.x, mid.y);
+          } else {
+            path.quadraticCurveTo(current.x, current.y, mid.x, mid.y);
+          }
+        }
+
+        const first = scaled[0];
+        const second = scaled[1];
+        path.quadraticCurveTo(first.x, first.y, (first.x + second.x) * 0.5, (first.y + second.y) * 0.5);
+        path.closePath();
+        return { path, scaled, center, bounds: getBounds(scaled) };
+      }
+
+      function getCenter(source) {
+        const center = source.reduce((sum, point) => {
+          sum.x += point.x;
+          sum.y += point.y;
+          return sum;
+        }, { x: 0, y: 0 });
+        center.x /= source.length;
+        center.y /= source.length;
+        return center;
+      }
+
+      function getBounds(source) {
+        const xs = source.map((point) => point.x);
+        const ys = source.map((point) => point.y);
+        const minX = Math.min(...xs);
+        const maxX = Math.max(...xs);
+        const minY = Math.min(...ys);
+        const maxY = Math.max(...ys);
+
+        return {
+          minX,
+          maxX,
+          minY,
+          maxY,
+          cx: (minX + maxX) * 0.5,
+          cy: (minY + maxY) * 0.5
+        };
+      }
+
+      function draw() {
+        const pixel = Number(pixelInput.value);
+        const letters = cleanText();
+        const fontSize = calculateFontSize();
+        const metrics = measureLetters(letters, fontSize);
+        const contour = buildOrthogonalContour(fontSize, metrics);
+        const glyphs = buildGlyphsOnContour(contour.points, letters, metrics, fontSize);
+        const overallScale = Number(scaleInput.value) / 71;
+        const scaledGlyphs = scaleGlyphs(glyphs, contour.center, overallScale);
+        const scaledFontSize = fontSize * overallScale;
+
+        scaleValue.textContent = `${scaleInput.value}%`;
+        pixelValue.textContent = `${pixelInput.value}PX`;
+        fontValue.textContent = `${fontScaleInput.value}%`;
+        weightValue.textContent = fontWeightInput.value;
+        metric.textContent = `动态绑定完美字宽: ${Math.round(scaledFontSize)} px`;
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = "#fbfcff";
+        ctx.fillRect(0, 0, width, height);
+
+        drawMaskFill(scaledGlyphs, scaledFontSize, pixel);
+        drawLetters(scaledGlyphs, contour.center, scaledFontSize);
+      }
+
+      function calculateFontSize() {
+        const userFontScale = Number(fontScaleInput.value) / 100;
+        return Math.min(width, height) * 0.105 * userFontScale;
+      }
+
+      function measureLetters(letters, fontSize) {
+        ctx.save();
+        ctx.font = fontCss(fontSize);
+        const widths = letters.map((letter) => ctx.measureText(letter).width);
+        ctx.restore();
+
+        const advances = letters.map((_, index) => {
+          const current = widths[index];
+          const next = widths[(index + 1) % widths.length];
+          return Math.max((current + next) * 0.5 * 0.82, fontSize * 0.64);
+        });
+
+        return { widths, advances, height: fontSize * 0.9 };
+      }
+
+      function buildOrthogonalContour(fontSize, metrics) {
+        const random = randomFactory(seed);
+        const targetPerimeter = metrics.advances.reduce((sum, advance) => sum + advance, 0);
+        const baseW = Math.min(width * 0.5, targetPerimeter * 0.28);
+        const baseH = Math.min(height * 0.58, targetPerimeter * 0.34);
+        const cx = width * 0.5 + (random() - 0.5) * fontSize * 0.35;
+        const cy = height * 0.52 + (random() - 0.5) * fontSize * 0.35;
+        const left = cx - baseW * 0.5;
+        const right = cx + baseW * 0.5;
+        const top = cy - baseH * 0.5;
+        const bottom = cy + baseH * 0.5;
+        const step = fontSize * 0.72;
+        const notch = fontSize * (0.42 + random() * 0.28);
+        const points = [
+          { x: left + step * 1.2, y: top },
+          { x: right - step * 1.4, y: top },
+          { x: right - step * 1.4, y: top + step * 0.55 },
+          { x: right - step * 0.35, y: top + step * 0.55 },
+          { x: right - step * 0.35, y: cy - step * 0.35 },
+          { x: right + notch * 0.25, y: cy - step * 0.35 },
+          { x: right + notch * 0.25, y: bottom - step * 1.35 },
+          { x: right - step * 0.85, y: bottom - step * 1.35 },
+          { x: right - step * 0.85, y: bottom - step * 0.35 },
+          { x: cx + step * 0.55, y: bottom - step * 0.35 },
+          { x: cx + step * 0.55, y: bottom + notch * 0.18 },
+          { x: left + step * 1.2, y: bottom + notch * 0.18 },
+          { x: left + step * 1.2, y: bottom - step * 0.82 },
+          { x: left - notch * 0.18, y: bottom - step * 0.82 },
+          { x: left - notch * 0.18, y: cy + step * 0.1 },
+          { x: left + step * 0.35, y: cy + step * 0.1 },
+          { x: left + step * 0.35, y: top + step * 1.18 },
+          { x: left + step * 1.2, y: top + step * 1.18 }
+        ];
+
+        return {
+          points,
+          center: { x: cx, y: cy }
+        };
+      }
+
+      function scaleGlyphs(glyphs, center, scale) {
+        return glyphs.map((glyph) => ({
+          ...glyph,
+          x: center.x + (glyph.x - center.x) * scale,
+          y: center.y + (glyph.y - center.y) * scale
+        }));
+      }
+
+      function buildGlyphsOnContour(points, letters, metrics, fontSize) {
+        const segments = points.map((point, index) => {
+          const next = points[(index + 1) % points.length];
+          const dx = next.x - point.x;
+          const dy = next.y - point.y;
+          return {
+            point,
+            next,
+            length: Math.hypot(dx, dy),
+            horizontal: Math.abs(dx) >= Math.abs(dy)
+          };
+        });
+        const perimeter = segments.reduce((sum, segment) => sum + segment.length, 0);
+        const target = metrics.advances.reduce((sum, advance) => sum + advance, 0);
+        const contourScale = target / perimeter;
+        const center = getCenter(points);
+        const scaled = points.map((point) => ({
+          x: center.x + (point.x - center.x) * contourScale,
+          y: center.y + (point.y - center.y) * contourScale
+        }));
+
+        return buildGlyphsOnScaledContour(scaled, letters, metrics, fontSize);
+      }
+
+      function buildGlyphsOnScaledContour(points, letters, metrics, fontSize) {
+        const segments = points.map((point, index) => {
+          const next = points[(index + 1) % points.length];
+          const dx = next.x - point.x;
+          const dy = next.y - point.y;
+          return {
+            point,
+            next,
+            dx,
+            dy,
+            length: Math.hypot(dx, dy),
+            horizontal: Math.abs(dx) >= Math.abs(dy)
+          };
+        });
+        const glyphs = [];
+        let segmentIndex = 0;
+        let segmentStart = 0;
+        let distance = 0;
+
+        for (let i = 0; i < letters.length; i += 1) {
+          while (segmentStart + segments[segmentIndex].length < distance && segmentIndex < segments.length - 1) {
+            segmentStart += segments[segmentIndex].length;
+            segmentIndex += 1;
+          }
+
+          const segment = segments[segmentIndex];
+          const amount = segment.length === 0 ? 0 : (distance - segmentStart) / segment.length;
+          glyphs.push({
+            letter: letters[i],
+            x: segment.point.x + segment.dx * amount,
+            y: segment.point.y + segment.dy * amount
+          });
+
+          const currentWidth = metrics.widths[i];
+          const nextWidth = metrics.widths[(i + 1) % metrics.widths.length];
+          const advance = segment.horizontal
+            ? Math.max((currentWidth + nextWidth) * 0.5 * 0.78, fontSize * 0.58)
+            : fontSize * 0.69;
+          distance += advance;
+        }
+
+        return glyphs;
+      }
+
+      function getPerimeter(scaled) {
+        let perimeter = 0;
+        for (let i = 0; i < scaled.length; i += 1) {
+          const a = scaled[i];
+          const b = scaled[(i + 1) % scaled.length];
+          perimeter += Math.hypot(a.x - b.x, a.y - b.y);
+        }
+        return perimeter;
+      }
+
+      function buildClosedGlyphs(scaled, letters, metrics, fontSize) {
+        let perimeter = 0;
+        const edges = scaled.map((point, index) => {
+          const next = scaled[(index + 1) % scaled.length];
+          const length = Math.hypot(next.x - point.x, next.y - point.y);
+          perimeter += length;
+          return { point, next, length };
+        });
+        const count = letters.length;
+        const glyphs = [];
+        let edgeIndex = 0;
+        let edgeStart = 0;
+        let distance = 0;
+
+        for (let i = 0; i < count; i += 1) {
+          while (edgeStart + edges[edgeIndex].length < distance && edgeIndex < edges.length - 1) {
+            edgeStart += edges[edgeIndex].length;
+            edgeIndex = (edgeIndex + 1) % edges.length;
+          }
+
+          const edge = edges[edgeIndex];
+          const amount = edge.length === 0 ? 0 : (distance - edgeStart) / edge.length;
+          glyphs.push({
+            letter: letters[i % letters.length],
+            x: edge.point.x + (edge.next.x - edge.point.x) * amount,
+            y: edge.point.y + (edge.next.y - edge.point.y) * amount
+          });
+
+          const currentWidth = metrics.widths[i];
+          const nextWidth = metrics.widths[(i + 1) % metrics.widths.length];
+          const tangent = Math.atan2(edge.next.y - edge.point.y, edge.next.x - edge.point.x);
+          const currentRadius = projectedHalfSize(currentWidth, metrics.height, tangent);
+          const nextRadius = projectedHalfSize(nextWidth, metrics.height, tangent);
+          distance += Math.max((currentRadius + nextRadius) * 0.88, fontSize * 0.56);
+        }
+
+        return glyphs;
+      }
+
+      function projectedHalfSize(glyphWidth, glyphHeight, tangent) {
+        return Math.abs(Math.cos(tangent)) * glyphWidth * 0.5 + Math.abs(Math.sin(tangent)) * glyphHeight * 0.5;
+      }
+
+      function buildFillFromGlyphs(glyphs, center, fontSize) {
+        ctx.save();
+        ctx.font = fontCss(fontSize);
+
+        const innerPoints = glyphs.map((glyph) => {
+          const inward = Math.atan2(center.y - glyph.y, center.x - glyph.x);
+          const widthOffset = ctx.measureText(glyph.letter).width * 0.34;
+          const heightOffset = fontSize * 0.34;
+          const offset = Math.max(widthOffset, heightOffset);
+
+          return {
+            x: glyph.x + Math.cos(inward) * offset,
+            y: glyph.y + Math.sin(inward) * offset
+          };
+        });
+
+        ctx.restore();
+        return smoothPathFromPoints(innerPoints);
+      }
+
+      function smoothPathFromPoints(source) {
+        const path = new Path2D();
+
+        for (let i = 0; i < source.length; i += 1) {
+          const current = source[i];
+          const next = source[(i + 1) % source.length];
+          const mid = {
+            x: (current.x + next.x) * 0.5,
+            y: (current.y + next.y) * 0.5
+          };
+
+          if (i === 0) {
+            path.moveTo(mid.x, mid.y);
+          } else {
+            path.quadraticCurveTo(current.x, current.y, mid.x, mid.y);
+          }
+        }
+
+        const first = source[0];
+        const second = source[1];
+        path.quadraticCurveTo(first.x, first.y, (first.x + second.x) * 0.5, (first.y + second.y) * 0.5);
+        path.closePath();
+
+        return {
+          path,
+          bounds: getBounds(source)
+        };
+      }
+
+      function drawPixelFill(path, bounds, pixel) {
+        ctx.save();
+        ctx.fillStyle = fillColorInput.value;
+
+        if (pixel <= 1) {
+          ctx.fill(path);
+          ctx.restore();
+          return;
+        }
+
+        const step = pixel;
+        const startX = bounds.cx - Math.ceil((bounds.cx - bounds.minX) / step) * step;
+        const startY = bounds.cy - Math.ceil((bounds.cy - bounds.minY) / step) * step;
+        const endX = bounds.maxX + step;
+        const endY = bounds.maxY + step;
+
+        for (let y = startY; y < endY; y += step) {
+          for (let x = startX; x < endX; x += step) {
+            if (ctx.isPointInPath(path, x + step * 0.5, y + step * 0.5)) {
+              ctx.fillRect(x, y, step + 0.25, step + 0.25);
+            }
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawMaskFill(glyphs, fontSize, pixel) {
+        const maskCanvas = document.createElement("canvas");
+        const maskCtx = maskCanvas.getContext("2d", { willReadFrequently: true });
+
+        maskCanvas.width = width;
+        maskCanvas.height = height;
+
+        maskCtx.fillStyle = "#000";
+        maskCtx.strokeStyle = "#000";
+        maskCtx.lineWidth = Math.max(1.5, fontSize * 0.28);
+        maskCtx.lineJoin = "round";
+        maskCtx.textAlign = "center";
+        maskCtx.textBaseline = "middle";
+        maskCtx.font = fontCss(fontSize);
+
+        glyphs.forEach((glyph) => {
+          maskCtx.strokeText(glyph.letter, glyph.x, glyph.y);
+          maskCtx.fillText(glyph.letter, glyph.x, glyph.y);
+        });
+
+        const image = maskCtx.getImageData(0, 0, width, height);
+        const data = image.data;
+        const total = width * height;
+        const blocked = new Uint8Array(total);
+        const outside = new Uint8Array(total);
+        const queue = [];
+
+        for (let i = 0; i < total; i += 1) {
+          blocked[i] = data[i * 4 + 3] > 12 ? 1 : 0;
+        }
+
+        for (let x = 0; x < width; x += 1) {
+          enqueueIfOpen(x, 0, blocked, outside, queue);
+          enqueueIfOpen(x, height - 1, blocked, outside, queue);
+        }
+
+        for (let y = 0; y < height; y += 1) {
+          enqueueIfOpen(0, y, blocked, outside, queue);
+          enqueueIfOpen(width - 1, y, blocked, outside, queue);
+        }
+
+        for (let head = 0; head < queue.length; head += 1) {
+          const index = queue[head];
+          const x = index % width;
+          const y = Math.floor(index / width);
+          enqueueIfOpen(x + 1, y, blocked, outside, queue);
+          enqueueIfOpen(x - 1, y, blocked, outside, queue);
+          enqueueIfOpen(x, y + 1, blocked, outside, queue);
+          enqueueIfOpen(x, y - 1, blocked, outside, queue);
+        }
+
+        ctx.save();
+        ctx.fillStyle = fillColorInput.value;
+
+        if (pixel <= 1) {
+          for (let y = 0; y < height; y += 1) {
+            for (let x = 0; x < width; x += 1) {
+              const index = y * width + x;
+              if (!outside[index]) {
+                ctx.fillRect(x, y, 1, 1);
+              }
+            }
+          }
+          ctx.restore();
+          return;
+        }
+
+        const step = pixel;
+        for (let y = 0; y < height; y += step) {
+          for (let x = 0; x < width; x += step) {
+            const sx = Math.min(width - 1, x + Math.floor(step * 0.5));
+            const sy = Math.min(height - 1, y + Math.floor(step * 0.5));
+            const index = sy * width + sx;
+
+            if (!outside[index]) {
+              ctx.fillRect(x, y, step + 0.25, step + 0.25);
+            }
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function enqueueIfOpen(x, y, blocked, outside, queue) {
+        if (x < 0 || x >= width || y < 0 || y >= height) {
+          return;
+        }
+
+        const index = y * width + x;
+        if (blocked[index] || outside[index]) {
+          return;
+        }
+
+        outside[index] = 1;
+        queue.push(index);
+      }
+
+      function drawLetters(glyphs, center, fontSize) {
+        ctx.save();
+        ctx.fillStyle = textColorInput.value;
+        ctx.strokeStyle = textColorInput.value;
+        ctx.lineWidth = Math.max(0.45, fontSize * 0.014);
+        ctx.lineJoin = "round";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = fontCss(fontSize);
+
+        glyphs.forEach((point) => {
+          ctx.strokeText(point.letter, point.x, point.y);
+          ctx.fillText(point.letter, point.x, point.y);
+        });
+
+        ctx.restore();
+      }
+
+      function fontCss(fontSize) {
+        return `${fontWeightInput.value} ${fontSize}px Arial, Helvetica, "Noto Sans SC", sans-serif`;
+      }
+
+      function resetShape() {
+        seed = Math.floor(Math.random() * 1000000);
+        buildShape();
+        draw();
+      }
+
+      function requestDraw() {
+        buildShape();
+        draw();
+      }
+
+      textInput.addEventListener("input", requestDraw);
+      scaleInput.addEventListener("input", draw);
+      pixelInput.addEventListener("input", draw);
+      fontScaleInput.addEventListener("input", draw);
+      fontWeightInput.addEventListener("input", draw);
+      fillColorInput.addEventListener("input", draw);
+      textColorInput.addEventListener("input", draw);
+      resetButton.addEventListener("click", resetShape);
+      window.addEventListener("resize", resize);
+
+      resize();
+    })();
+  </script>
+</body>
+</html>
